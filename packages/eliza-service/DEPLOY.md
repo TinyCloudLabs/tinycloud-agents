@@ -219,6 +219,16 @@ the current ingress, identity, service credential, storage host and other settin
 Do not substitute this bootstrap example for a deployed composition with different
 ingress or routing.
 
+`dstack-ingress` configures `CLIENT_MAX_BODY_SIZE: 2m` so `/tasks` request bodies
+up to `TASK_BODY_BYTES` (1 MiB + 16 KiB) fit above nginx's default 1 MiB limit.
+The deployed ingress image must include `CLIENT_MAX_BODY_SIZE` support
+(`TinyCloudLabs/tinychat#356`) for this setting to take effect; verify with an
+unauthenticated ~1.5 MB POST that returns `401` rather than `413`:
+
+```bash
+head -c 1500000 /dev/zero | curl -sS -o /dev/null -w '%{http_code}\n' -X POST --data-binary @- https://eliza.tinycloud.xyz/tasks
+```
+
 Supply the full preserved environment through the existing encrypted-env update
 path, adding `REDPILL_API_KEY`, `REDPILL_BASE_URL` and `ELIZA_TASK_MODELS_JSON`.
 All three names must also reach the CVM's `allowed_envs`. An env file alone does
