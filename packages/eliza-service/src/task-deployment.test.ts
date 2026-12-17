@@ -40,3 +40,8 @@ test("production deployment does not forward local validation switches", () => {
   expect(compose).toContain('HOST: "0.0.0.0"');
   expect(compose).toContain('PORT: "3000"');
 });
+
+test("Phala ingress sets a 2m client body size limit for task requests", () => {
+  const ingress = compose.split("  dstack-ingress:")[1] ?? "";
+  expect(ingress).toContain("CLIENT_MAX_BODY_SIZE: 2m");
+});
